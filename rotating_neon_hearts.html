@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Rotating Neon Hearts — Happy Birthday!</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: #0c0710;
+        font-family: Arial, sans-serif;
+        color: white;
+        text-align: center;
+    }
+    #msg {
+        position: absolute;
+        bottom: 20px;
+        width: 100%;
+        font-size: 24px;
+        font-weight: bold;
+        color: #fff;
+        text-shadow: 0 0 15px #ff2fa1, 0 0 20px #35d0ff;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div id="msg">Happy Birthday! 🎉<br>May your day be full of joy and code ❤</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.onresize = resizeCanvas;
+
+// Heart parametric equation
+function heartPoint(t) {
+    let x = 16 * Math.pow(Math.sin(t), 3);
+    let y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    return {x, y};
+}
+
+// Draw heart
+function drawHeart(color, posX, posY, scale, rotation) {
+    ctx.save();
+    ctx.translate(posX, posY);
+    ctx.rotate(rotation);
+    ctx.scale(scale, scale);
+
+    ctx.lineWidth = 3;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 25;
+    ctx.strokeStyle = color;
+
+    ctx.beginPath();
+    let first = true;
+    for (let deg = 0; deg <= 360; deg += 3) {
+        let rad = deg * (Math.PI / 180);
+        let p = heartPoint(rad);
+        if (first) {
+            ctx.moveTo(p.x, -p.y);
+            first = false;
+        } else {
+            ctx.lineTo(p.x, -p.y);
+        }
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
+let angle = 0;
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    let centerX = canvas.width / 2;
+    let centerY = canvas.height / 2 + Math.sin(Date.now()*0.0015) * 10;
+
+    // Top blue heart
+    drawHeart("#35d0ff", centerX, centerY - 100, canvas.width / 900, angle * 0.8);
+
+    // Bottom pink heart
+    drawHeart("#ff2fa1", centerX, centerY + 60, canvas.width / 850, -angle * 1.1);
+
+    angle += 0.02;
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
